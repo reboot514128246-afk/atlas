@@ -47,6 +47,7 @@ object StringFormatter {
   private val MaxWidth = 256
   private val MaxStringPrecision = 256
   private val MaxFloatPrecision = 32
+  private val MaxTotalLength = 65536
 
   /**
     * Format a string with arguments using a safe printf-style pattern.
@@ -93,14 +94,22 @@ object StringFormatter {
           }
 
           formatValue(builder, spec, args(argIndex))
+          checkLength(builder)
           pos = newPos
         }
       } else {
         builder.append(c)
+        checkLength(builder)
         pos += 1
       }
     }
     builder.toString
+  }
+
+  private def checkLength(builder: java.lang.StringBuilder): Unit = {
+    if (builder.length > MaxTotalLength) {
+      throw new IllegalArgumentException(s"formatted string exceeds limit of $MaxTotalLength")
+    }
   }
 
   /**
