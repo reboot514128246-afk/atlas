@@ -361,7 +361,7 @@ object StandardVocabulary extends Vocabulary {
     override def name: String = "pick"
 
     protected def matcher: PartialFunction[List[Any], Boolean] = {
-      case IntType(_) :: vs => vs.nonEmpty
+      case IntType(n) :: vs => n >= 0 && n < vs.size
     }
 
     protected def executor: PartialFunction[List[Any], List[Any]] = {
@@ -498,7 +498,7 @@ object StandardVocabulary extends Vocabulary {
     override def name: String = "roll"
 
     protected def matcher: PartialFunction[List[Any], Boolean] = {
-      case IntType(_) :: vs => vs.nonEmpty
+      case IntType(n) :: vs => n >= 0 && n < vs.size
     }
 
     protected def executor: PartialFunction[List[Any], List[Any]] = {
