@@ -345,6 +345,11 @@ object PublishPayloads {
     while (i < numTuples) {
       val id = ItemId(nextString(parser))
       val numTags = nextArraySize(parser)
+      if (numTags > maxPermittedTags) {
+        throw new IllegalArgumentException(
+          s"too many tags: $numTags > $maxPermittedTags"
+        )
+      }
       val len = 2 * numTags
       val tagsArray = new Array[String](len)
       var j = 0
@@ -377,6 +382,11 @@ object PublishPayloads {
     while (i < numTuples) {
       val id = TaggedItem.internId(ItemId(nextString(parser)), wallTime)
       val numTags = nextArraySize(parser)
+      if (numTags > maxPermittedTags) {
+        throw new IllegalArgumentException(
+          s"too many tags: $numTags > $maxPermittedTags"
+        )
+      }
       val len = 2 * numTags
       val buffer = probe.prepare(len)
       var j = 0

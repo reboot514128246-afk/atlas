@@ -65,9 +65,15 @@ object Json {
     }
   }
 
+  private val streamReadConstraints = StreamReadConstraints
+    .builder()
+    .maxNestingDepth(100)
+    .build()
+
   private val jsonFactory = JsonFactory
     .builder()
     .asInstanceOf[JsonFactoryBuilder]
+    .streamReadConstraints(streamReadConstraints)
     .enable(JsonReadFeature.ALLOW_JAVA_COMMENTS)
     .enable(JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS)
     .enable(StreamReadFeature.AUTO_CLOSE_SOURCE)
@@ -79,6 +85,7 @@ object Json {
 
   private val smileFactory = SmileFactory
     .builder()
+    .streamReadConstraints(streamReadConstraints)
     .enable(StreamReadFeature.AUTO_CLOSE_SOURCE)
     .enable(StreamWriteFeature.AUTO_CLOSE_TARGET)
     .enable(SmileWriteFeature.LENIENT_UTF_ENCODING)

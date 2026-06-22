@@ -120,7 +120,7 @@ class MemoryBlockStore(step: Long, blockSize: Int, numBlocks: Int) extends Block
   // per-datapoint path.
   @volatile var hasData: Boolean = false
 
-  def cleanup(cutoff: Long): Unit = {
+  def cleanup(cutoff: Long): Unit = synchronized {
     var pos = 0
     var nonEmpty = false
     while (pos < numBlocks) {
@@ -137,7 +137,7 @@ class MemoryBlockStore(step: Long, blockSize: Int, numBlocks: Int) extends Block
     hasData = nonEmpty
   }
 
-  def update(timestamp: Long, value: Double, rollup: Boolean): Unit = {
+  def update(timestamp: Long, value: Double, rollup: Boolean): Unit = synchronized {
     if (currentBlock == null) {
       currentBlock =
         if (rollup)
@@ -173,7 +173,7 @@ class MemoryBlockStore(step: Long, blockSize: Int, numBlocks: Int) extends Block
     }
   }
 
-  def update(timestamp: Long): Unit = {
+  def update(timestamp: Long): Unit = synchronized {
     if (currentBlock != null && currentBlock.start == timestamp) {
       blocks(currentPos) = currentBlock
       currentBlock = null

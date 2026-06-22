@@ -51,7 +51,7 @@ case class TimeSeriesGraph(graphDef: GraphDef) extends Element with FixedHeight 
       }
     if (graphDef.onlyGraph || graphDef.layout.isFixedWidth) w
     else {
-      val rightPadding = if (yaxes.tail.nonEmpty) 0 else TimeSeriesGraph.minRightSidePadding
+      val rightPadding = if (yaxes.lengthCompare(1) > 0) 0 else TimeSeriesGraph.minRightSidePadding
       w + yaxes.map(_.width).sum + rightPadding
     }
   }
@@ -108,8 +108,8 @@ case class TimeSeriesGraph(graphDef: GraphDef) extends Element with FixedHeight 
 
   override def draw(g: Graphics2D, x1: Int, y1: Int, x2: Int, y2: Int): Unit = {
 
-    val leftAxisW = yaxes.head.width
-    val rightAxisW = yaxes.tail.foldLeft(0) { (acc, axis) =>
+    val leftAxisW = if (yaxes.isEmpty) 0 else yaxes.head.width
+    val rightAxisW = if (yaxes.isEmpty) 0 else yaxes.tail.foldLeft(0) { (acc, axis) =>
       acc + axis.width
     }
     val rightSideW = if (rightAxisW > 0) rightAxisW else TimeSeriesGraph.minRightSidePadding
@@ -172,10 +172,12 @@ case class TimeSeriesGraph(graphDef: GraphDef) extends Element with FixedHeight 
       }
     }
 
-    val valueGrid =
-      ValueGrid(yaxes.head, graphDef.theme.majorGrid.line, graphDef.theme.minorGrid.line)
-    valueGrid.draw(g, x1 + leftOffset, y1, x2 - rightOffset, chartEnd)
-    if (showAxes) {
+    if (yaxes.nonEmpty) {
+      val valueGrid =
+        ValueGrid(yaxes.head, graphDef.theme.majorGrid.line, graphDef.theme.minorGrid.line)
+      valueGrid.draw(g, x1 + leftOffset, y1, x2 - rightOffset, chartEnd)
+    }
+    if (showAxes && yaxes.nonEmpty) {
       yaxes.head.draw(g, x1, y1, x1 + leftAxisW - 1, chartEnd)
       yaxes.tail.zipWithIndex.foreach {
         case (axis, i) =>
