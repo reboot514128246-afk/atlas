@@ -411,7 +411,17 @@ object Query {
 
     val pattern: PatternMatcher = PatternMatcher.compile(s"^$v")
 
-    def check(s: String): Boolean = pattern.matches(s)
+    private val compiledPattern = java.util.regex.Pattern.compile(s"^$v")
+
+    def check(s: String): Boolean = {
+      val interruptible = new InterruptibleCharSequence(s)
+      try {
+        compiledPattern.matcher(interruptible).matches()
+      } catch {
+        case _: RuntimeException if Thread.interrupted() =>
+          false // Or throw, but false is safer for not crashing the whole engine
+      }
+    }
 
     def labelString: String = s"$k~/^$v/"
 
@@ -424,7 +434,18 @@ object Query {
 
     val pattern: PatternMatcher = PatternMatcher.compile(s"^$v").ignoreCase()
 
-    def check(s: String): Boolean = pattern.matches(s)
+    private val compiledPattern =
+      java.util.regex.Pattern.compile(s"^$v", java.util.regex.Pattern.CASE_INSENSITIVE)
+
+    def check(s: String): Boolean = {
+      val interruptible = new InterruptibleCharSequence(s)
+      try {
+        compiledPattern.matcher(interruptible).matches()
+      } catch {
+        case _: RuntimeException if Thread.interrupted() =>
+          false
+      }
+    }
 
     def labelString: String = s"$k~/^$v/i"
 
@@ -488,6 +509,28 @@ object Query {
     override def append(builder: java.lang.StringBuilder): Unit = {
       Interpreter.append(builder, q1, q2, Interpreter.WordToken(":or"))
     }
+  }
+
+  /**
+    * Wrapper for CharSequence that checks for thread interruption. This can be used to
+    * allow regular expression matching to be interrupted if it is taking too long.
+    */
+  private class InterruptibleCharSequence(inner: CharSequence) extends CharSequence {
+
+    override def length(): Int = inner.length()
+
+    override def charAt(index: Int): Char = {
+      if (Thread.interrupted()) {
+        throw new RuntimeException("interrupted")
+      }
+      inner.charAt(index)
+    }
+
+    override def subSequence(start: Int, end: Int): CharSequence = {
+      new InterruptibleCharSequence(inner.subSequence(start, end))
+    }
+
+    override def toString: String = inner.toString
   }
 
   case class Not(q: Query) extends Query {

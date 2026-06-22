@@ -380,12 +380,12 @@ object Strings {
     var j = i
     while (j < str.length) {
       val c = str.charAt(j)
-      if (c != ')')
-        key.append(c)
-      else
+      if (c == ')')
         return j + 1
+      key.append(c)
       j += 1
     }
+    // No closing paren, treat it as a simple variable if possible or just $
     key.setLength(0)
     i
   }
